@@ -1,0 +1,22 @@
+---
+// A row of boxes joined by arrows. `links` names the arrows.
+import Node, { type Props as Step } from './Node.astro';
+import Arrow from './Arrow.astro';
+
+interface Props {
+  steps: Step[];
+  links?: string[];
+}
+const { steps, links = [] } = Astro.props;
+---
+
+<div class="flow">
+  {
+    steps.map((step, i) => (
+      <>
+        {i > 0 && <Arrow label={links[i - 1]} />}
+        <Node {...step} />
+      </>
+    ))
+  }
+</div>

@@ -1,0 +1,929 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ArrowIcon from '../components/ArrowIcon.astro';
+import ArticleList from '../components/ArticleList.astro';
+import BisslogDemo from '../components/BisslogDemo.astro';
+import { site } from '../data/site';
+import { experience, certificationsLine } from '../data/experience';
+import { bisslogPackages } from '../data/bisslog';
+import { allArticles } from '../lib/articles';
+
+import rodactaSite from '../assets/rodacta/site.png';
+import factoryMemory from '../assets/factory/memory-detail.webp';
+import tvScoreboard from '../assets/work/tv-scoreboard.png';
+import appTechnical from '../assets/work/app-technical-scoring.png';
+import appPresentation from '../assets/work/app-presentation.png';
+import eventsDesktop from '../assets/work/events-desktop.jpg';
+import eventsPhone from '../assets/work/events-phone.jpg';
+import avatar from '../assets/about/avatar.jpg';
+import graduation from '../assets/about/graduation.jpg';
+import taekwondo from '../assets/about/taekwondo-1st-dan.jpg';
+import motorcycle from '../assets/about/motorcycle.jpg';
+
+// The five pieces that best show how I think; the full list lives on /writing/.
+const featuredIds = [
+  '2026-06-18-building-a-real-time-event-management-system',
+  '2025-06-06-not-framework-a-mindset',
+  '2025-06-02-introducing-bisslog',
+  '2025-02-14-sustainable-separation-business-logic',
+  '2025-02-14-the-myth-of-lightweight-frameworks',
+];
+const everything = await allArticles();
+const latest = featuredIds
+  .map((id) => everything.find((entry) => entry.id === id))
+  .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+
+const services = [
+  {
+    title: 'Backend services and APIs',
+    text: 'Python (FastAPI, Flask, Django) or Java (Spring Boot), REST and WebSocket APIs, tested and observable from the first release.',
+    proof: 'both',
+  },
+  {
+    title: 'Event-driven systems on AWS',
+    text: 'Lambda, ECS, SQS, SNS and EventBridge, with idempotency, retries and dead-letter queues so nothing is lost or sent twice.',
+    proof: '10,000+ notifications a day for a healthcare platform',
+  },
+  {
+    title: 'Real-time and offline-first applications',
+    text: 'Apps that keep working on unreliable networks and agree with the server the moment they reconnect.',
+    proof: 'tkd',
+  },
+  {
+    title: 'Modernization of legacy platforms',
+    text: 'Moving legacy systems to cloud-native services step by step, without stopping the business that runs on them.',
+    proof: 'About 80% less effort with a reusable migration framework',
+  },
+];
+---
+
+<Base title="Darwin Herrera — Senior Backend Engineer" nav="home">
+  <section id="top" class="container hero">
+    <div class="hero-copy">
+      <h1>I build backend systems that keep working when the business depends on them.</h1>
+      <div class="person">
+        <Image src={avatar} alt="" width={104} height={104} class="avatar" loading="eager" />
+        <div>
+          <p class="person-name">Darwin Herrera</p>
+          <p class="small muted">{site.role} · {site.stackLine}</p>
+        </div>
+      </div>
+      <p class="lede statement">
+        Event-driven services on AWS, real-time and offline-first applications, and migrations of legacy platforms. Six
+        years in production for healthcare, retail, banking and SaaS companies.
+      </p>
+      <p class="small muted open">Open to senior backend roles and to project work with companies anywhere.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={site.linkedin}>Message me on LinkedIn <ArrowIcon /></a>
+        <a class="btn secondary-btn" href={`mailto:${site.email}`}>Email</a>
+        <a class="btn secondary-btn" href={site.github}>GitHub</a>
+      </div>
+    </div>
+    <div class="hero-work" aria-label="Selected work">
+      <figure class="hero-shot">
+        <a href="/work/rodacta/" class="frame frame-light" tabindex="-1" aria-hidden="true">
+          <Image
+            src={rodactaSite}
+            alt=""
+            widths={[600, 900, 1200]}
+            sizes="(min-width: 1024px) 620px, 100vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </a>
+        <figcaption class="small">
+          <span class="muted"><strong>Rodacta</strong> — a vehicle's whole life, in pilot</span>
+          <a href="/work/rodacta/" class="arrow-link">Case study <ArrowIcon size={14} /></a>
+        </figcaption>
+      </figure>
+      <figure class="hero-shot">
+        <a href="/work/tkd-poomsae-scorer/" class="frame frame-dark" tabindex="-1" aria-hidden="true">
+          <Image
+            src={tvScoreboard}
+            alt=""
+            widths={[600, 900, 1200]}
+            sizes="(min-width: 1024px) 620px, 100vw"
+            loading="eager"
+          />
+        </a>
+        <figcaption class="small">
+          <span class="muted"><strong>TKD Poomsae Scorer</strong> — offline scoring, live on the venue TV</span>
+          <a href="/work/tkd-poomsae-scorer/" class="arrow-link">Case study <ArrowIcon size={14} /></a>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="work" class="container work-head" aria-labelledby="work-title">
+    <div>
+      <h2 id="work-title">Selected work</h2>
+      <p class="text-2">
+        A product in pilot, the software factory that builds it, two complete systems, and the open-source library behind my
+        architecture.
+      </p>
+    </div>
+    <a class="small strong-link" href={site.github}>Open-source work on GitHub</a>
+  </section>
+
+  <section class="ruled" aria-labelledby="rodacta-title">
+    <div class="container project project-reverse centered">
+      <div class="picture">
+        <Image
+          src={rodactaSite}
+          alt="Rodacta home page: the headline Everything that happens on the road, next to the app showing a motorcycle's mileage and service history"
+          widths={[640, 960, 1200]}
+          sizes="(min-width: 1024px) 620px, 100vw"
+          class="shot"
+        />
+      </div>
+      <div class="project-copy">
+        <h2 id="rodacta-title">Rodacta: the whole life of a vehicle, in one place.</h2>
+        <p class="text-2 intro">
+          On every motorcycle trip I had the same questions: when does the insurance expire, when was the last oil change? I
+          started Rodacta to practise. Today it is a pilot with family and friends.
+        </p>
+        <dl class="facts">
+          <div><dt>For drivers</dt><dd>Papers, services and receipts in one place, with notices by country, city and plate before something expires.</dd></div>
+          <div><dt>Open to assistants</dt><dd>An MCP server lets an AI assistant answer questions about the signed-in owner's vehicles. In development.</dd></div>
+          <div><dt>Fast services</dt><dd>Moving from Python to Rust took the average time inside AWS Lambda from more than two seconds to about 240 ms.</dd></div>
+        </dl>
+        <div class="link-row">
+          <a class="arrow-link" href="/work/rodacta/">Read the case study <ArrowIcon size={14} /></a>
+          <a href="https://rodacta.com/en/">Visit rodacta.com</a>
+          <span class="private">Private code</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ruled" aria-labelledby="factory-title">
+    <div class="container project centered">
+      <div class="picture">
+        <Image
+          src={factoryMemory}
+          alt="The agents' shared memory drawn as a constellation: each point is a finding, decision, correction or handoff, tied to the part of the system it is about"
+          widths={[640, 960, 1200]}
+          sizes="(min-width: 1024px) 620px, 100vw"
+          class="constellation"
+        />
+      </div>
+      <div class="project-copy">
+        <h2 id="factory-title">A software factory where agents build and a person decides.</h2>
+        <p class="text-2 intro">
+          Agents write code fast. The hard part is knowing who decided, what was tested and what may go to production. This is
+          the system that builds Rodacta.
+        </p>
+        <dl class="facts">
+          <div><dt>Shared memory</dt><dd>What one agent finds, the next one can ask for. A correction reaches all of them.</dd></div>
+          <div><dt>Rules first</dt><dd>Programs check each AI call before and after it happens. An open decision stops the work.</dd></div>
+          <div><dt>Proof</dt><dd>Each process must pass its layers of tests, and every bug leaves a regression test.</dd></div>
+        </dl>
+        <div class="link-row">
+          <a class="arrow-link" href="/work/software-factory/">See the factory <ArrowIcon size={14} /></a>
+          <span class="private">Internal tool, code not public</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="tkd-title">
+    <div class="container project">
+      <div class="project-copy">
+        <h2 id="tkd-title">
+          Taekwondo judges used to score on paper. Now the result is on the TV before the next athlete walks on.
+        </h2>
+        <p class="text-2 intro">
+          Each judge scores accuracy live and presentation after the form. With five or seven judges the highest and
+          lowest are dropped for each part, and athletes perform two forms: up to 56 numbers per match, once collected
+          by hand.
+        </p>
+        <dl class="facts">
+          <div><dt>Offline-first</dt><dd>Every tap is stored on the phone first; a dropped Wi-Fi loses nothing and blocks no one.</dd></div>
+          <div><dt>Exactly once</dt><dd>Idempotent events and a checksum shared by app and server reconcile every judge's card.</dd></div>
+          <div><dt>By the rulebook</dt><dd>3, 5 or 7 judges, trimmed averages per part and the tie-break, tested with full matches.</dd></div>
+        </dl>
+        <div class="link-row">
+          <a class="arrow-link" href="/work/tkd-poomsae-scorer/">Read the case study <ArrowIcon size={14} /></a>
+          <a href="https://github.com/darwinhc/tkd-poomsae-scorer">Source code</a>
+        </div>
+      </div>
+      <div class="phones">
+        <Image
+          src={appTechnical}
+          alt="Judge app: technical scoring screen with large deduction buttons for the red and blue athlete"
+          widths={[220, 412]}
+          sizes="220px"
+          class="phone"
+        />
+        <Image
+          src={appPresentation}
+          alt="Judge app: presentation screen with speed and power, rhythm and tempo, and expression of energy per athlete"
+          widths={[220, 412]}
+          sizes="220px"
+          class="phone offset"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="events-title">
+    <div class="container project project-reverse">
+      <div class="screens">
+        <Image
+          src={eventsDesktop}
+          alt="Realtime Events on a desktop: the event list with dates, places and attendee counts, and the details of the selected event with its attendees"
+          widths={[640, 960, 1280, 1600]}
+          sizes="(min-width: 1024px) 620px, 100vw"
+          class="shot"
+        />
+        <Image
+          src={eventsPhone}
+          alt="Realtime Events on a phone: the same event list, with joined and canceled events marked"
+          widths={[168, 336]}
+          sizes="168px"
+          class="phone small-phone"
+        />
+      </div>
+      <div class="project-copy">
+        <h2 id="events-title">Realtime Events: everyone sees the same event the moment it changes.</h2>
+        <p class="text-2 intro">
+          People create, join, leave and cancel events at the same time. Every open screen updates live, and the state
+          stays consistent no matter who acted first.
+        </p>
+        <dl class="facts">
+          <div><dt>Domain first</dt><dd>Event lifecycle, permissions and joining rules live in a pure domain layer, behind a FastAPI adapter.</dd></div>
+          <div><dt>Live by design</dt><dd>HTTP stays the source of truth; one WebSocket channel notifies clients after each successful change, specified with an AsyncAPI contract.</dd></div>
+          <div><dt>Shipped</dt><dd>Deployed with PostgreSQL and Alembic migrations, 100+ tests above 85% coverage, and a documented path to scale the live channel out.</dd></div>
+        </dl>
+        <div class="link-row">
+          <a class="arrow-link" href="/work/realtime-events/">Read the case study <ArrowIcon size={14} /></a>
+          <a href="https://tt-events-realtime-frontend-react.vercel.app">Try the live demo</a>
+          <span class="code-links">
+            Code: <a href="https://github.com/darwinhc/tt-events-realtime.service.python">backend</a> ·
+            <a href="https://github.com/darwinhc/tt-events-realtime.frontend.react">frontend</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="open-source" class="band" aria-labelledby="bisslog-title">
+    <div class="container bisslog">
+      <div class="project">
+        <div class="project-copy">
+          <h2 id="bisslog-title">bisslog: the use case stays, everything around it changes.</h2>
+          <p class="text-2 intro">
+            My open-source library for hexagonal architecture in Python. Business rules live in plain use cases;
+            Flask, FastAPI, AWS Lambda, MongoDB or RabbitMQ plug in as adapters, so changing a framework or a database
+            does not mean rewriting the business.
+          </p>
+          <p class="text-2 intro">
+            The same separation runs through TKD Poomsae Scorer and Realtime Events. bisslog packages it, with handlers
+            generated from metadata, as seven libraries on PyPI.
+          </p>
+          <div class="link-row">
+            <a class="arrow-link" href="/bisslog/">How bisslog works <ArrowIcon size={14} /></a>
+            <a href="https://github.com/darwinhc/bisslog-core-py">Source code</a>
+            <a href="https://pypi.org/project/bisslog/">PyPI</a>
+          </div>
+        </div>
+        <BisslogDemo />
+      </div>
+      <ul class="packages" aria-label="bisslog packages">
+        {
+          bisslogPackages.map((pkg) => (
+            <li>
+              <a class="mono" href={pkg.href}>{pkg.name}</a>
+              <span>{pkg.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="experience" class="container experience" aria-labelledby="experience-title">
+    <h2 id="experience-title">Experience</h2>
+    <p class="text-2 section-intro">
+      Six years building backend systems in production, most of them on AWS and in event-driven architectures.
+    </p>
+    <div class="roles">
+      {
+        experience.map((role) => (
+          <article class="role">
+            <p class="mono when">{role.years}</p>
+            <div class="role-body">
+              <h3>
+                {role.title} · {role.company}
+              </h3>
+              <p class="small muted">{role.context}</p>
+              {role.highlights.length > 0 && (
+                <ul>
+                  {role.highlights.map((item) => (
+                    <li set:html={item} />
+                  ))}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    <p class="small muted certs">{certificationsLine}</p>
+  </section>
+
+  <section id="services" class="band-dark" aria-labelledby="services-title">
+    <div class="container services">
+      <div class="services-head">
+        <h2 id="services-title">What I can build for your team</h2>
+        <p>As a member of your engineering team or as a project with a clear scope and a working system at the end.</p>
+      </div>
+      <div class="service-grid">
+        {
+          services.map((service) => (
+            <div class="service">
+              <h3>{service.title}</h3>
+              <p class="service-text">{service.text}</p>
+              <p class="small proof">
+                {service.proof === 'both' ? (
+                  <>
+                    Shown in <a href="/work/realtime-events/">Realtime Events</a> and{' '}
+                    <a href="/work/tkd-poomsae-scorer/">TKD Poomsae Scorer</a>
+                  </>
+                ) : service.proof === 'tkd' ? (
+                  <>
+                    Shown in <a href="/work/tkd-poomsae-scorer/">TKD Poomsae Scorer</a>
+                  </>
+                ) : (
+                  service.proof
+                )}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="container about" aria-labelledby="about-title">
+    <h2 id="about-title">Outside the code</h2>
+    <div class="about-grid">
+      <article>
+        <Image
+          src={graduation}
+          alt="Darwin Herrera holding his engineering diploma in front of the Facultad de Minas building"
+          widths={[420, 640, 790]}
+          sizes="(min-width: 1024px) 380px, (min-width: 720px) 50vw, 100vw"
+          class="photo grad"
+        />
+        <h3>Systems and Computer Engineer</h3>
+        <p class="text-2">
+          I graduated from the National University of Colombia in 2024, already working as a backend engineer.
+          Graduation day at the Facultad de Minas.
+        </p>
+      </article>
+      <article>
+        <Image
+          src={taekwondo}
+          alt="Darwin Herrera in his black belt and dobok, holding his 1st Dan certificate next to the banner of the National University of Colombia taekwondo club"
+          widths={[420, 640, 790]}
+          sizes="(min-width: 1024px) 380px, (min-width: 720px) 50vw, 100vw"
+          class="photo tkd"
+        />
+        <h3>Taekwondo black belt, 1st Dan</h3>
+        <p class="text-2">
+          Certified at the National University of Colombia taekwondo club, where I spent two years as an assistant
+          instructor. The same sport is behind <a href="/work/tkd-poomsae-scorer/">TKD Poomsae Scorer</a>. I also
+          practise public speaking with Toastmasters.
+        </p>
+      </article>
+      <article>
+        <Image
+          src={motorcycle}
+          alt="Darwin Herrera in a helmet and riding jacket on his red motorcycle, giving a thumbs up on a mountain road"
+          widths={[420, 640, 790]}
+          sizes="(min-width: 1024px) 380px, (min-width: 720px) 50vw, 100vw"
+          class="photo moto"
+        />
+        <h3>On the road by motorcycle</h3>
+        <p class="text-2">
+          I travel by motorcycle: long rides through the mountains of Colombia and down to Ecuador. The questions from those
+          trips became <a href="/work/rodacta/">Rodacta</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="writing" class="container writing" aria-labelledby="writing-title">
+    <div class="writing-head">
+      <h2 id="writing-title">Writing</h2>
+      <a class="small strong-link" href="/writing/">All posts</a>
+    </div>
+    <ArticleList articles={latest} />
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: 88px;
+    padding-bottom: 64px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 64px;
+    align-items: center;
+  }
+
+  .hero-copy {
+    flex: 1 1 400px;
+    min-width: 0;
+    max-width: 520px;
+  }
+
+  .person {
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    line-height: 1.35;
+  }
+
+  .person :global(.avatar) {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .person-name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .statement {
+    margin-top: 28px;
+  }
+
+  .open {
+    margin-top: 20px;
+  }
+
+  .cta-row {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .hero-work {
+    flex: 1 1 520px;
+    min-width: 0;
+    display: grid;
+    gap: 24px;
+  }
+
+  .hero-shot {
+    margin: 0;
+  }
+
+  .frame {
+    display: block;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #0b0e0b;
+    box-shadow: var(--shadow);
+  }
+
+  .frame-light {
+    background: #fff;
+  }
+
+  .frame-dark {
+    border-color: #0f172a;
+    background: #0f172a;
+  }
+
+  .frame :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 400ms var(--ease);
+  }
+
+  .frame:hover :global(img) {
+    transform: scale(1.015);
+  }
+
+  .hero-shot figcaption {
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 20px;
+  }
+
+  .hero-shot figcaption a {
+    flex: none;
+  }
+
+  .hero-shot strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hero-shot figcaption a,
+  .strong-link {
+    font-weight: 500;
+  }
+
+  .work-head {
+    padding-top: 56px;
+    padding-bottom: 48px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 48px;
+  }
+
+  .work-head > div {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+
+  .work-head p {
+    margin-top: 12px;
+    max-width: 60ch;
+  }
+
+  .project {
+    padding-top: 88px;
+    padding-bottom: 88px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .project-reverse {
+    flex-wrap: wrap-reverse;
+    align-items: flex-start;
+  }
+
+  .centered {
+    align-items: center;
+  }
+
+  .ruled {
+    border-top: 1px solid var(--line);
+  }
+
+  .picture {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+
+  .picture :global(img) {
+    width: 100%;
+  }
+
+  .picture :global(.constellation) {
+    border-radius: var(--radius);
+  }
+
+  .private {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .code-links {
+    color: var(--text-2);
+  }
+
+  section[aria-labelledby='events-title'] {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .project-copy {
+    flex: 1 1 420px;
+    min-width: 0;
+    max-width: 520px;
+  }
+
+  .intro {
+    margin-top: 20px;
+  }
+
+  .project-copy .facts {
+    margin-top: 32px;
+  }
+
+  .project-copy .link-row {
+    margin-top: 28px;
+  }
+
+  .phones {
+    flex: 1 1 440px;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .phones :global(.phone) {
+    width: min(220px, calc(50% - 14px));
+  }
+
+  .phones :global(.offset) {
+    margin-top: clamp(24px, 4vw, 48px);
+  }
+
+  .screens {
+    flex: 1 1 520px;
+    min-width: 0;
+    position: relative;
+    padding: 0 clamp(40px, 6vw, 72px) clamp(40px, 6vw, 64px) 0;
+  }
+
+  .screens :global(.shot) {
+    width: 100%;
+  }
+
+  .screens :global(.small-phone) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: clamp(96px, 22%, 168px);
+    border-radius: 18px;
+    border-width: 5px;
+  }
+
+  .bisslog {
+    padding-bottom: 88px;
+  }
+
+  .bisslog .project {
+    padding-bottom: 56px;
+  }
+
+  .packages {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    column-gap: 40px;
+    border-top: 1px solid var(--line);
+  }
+
+  .packages li {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .packages a {
+    font-size: 15px;
+  }
+
+  .packages span {
+    display: block;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .experience {
+    padding-top: 112px;
+    padding-bottom: 112px;
+  }
+
+  .section-intro {
+    margin-top: 12px;
+    max-width: 62ch;
+  }
+
+  .roles {
+    margin-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+
+  .role {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 40px;
+    padding: 32px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .when {
+    flex: 0 0 160px;
+    padding-top: 3px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .role-body {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+
+  .role h3 {
+    font-size: 19px;
+  }
+
+  .role .small {
+    margin-top: 2px;
+  }
+
+  .role ul {
+    margin: 14px 0 0;
+    padding-left: 18px;
+    max-width: 66ch;
+    color: var(--text-2);
+  }
+
+  .role :global(strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .certs {
+    margin-top: 24px;
+    padding: 0 16px;
+  }
+
+  .services {
+    padding-top: 112px;
+    padding-bottom: 112px;
+  }
+
+  .services-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 64px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .services-head h2 {
+    max-width: 640px;
+    font-size: clamp(30px, 1.4vw + 20px, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .services-head p {
+    max-width: 420px;
+    color: var(--dark-muted);
+  }
+
+  .service-grid {
+    margin-top: 56px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+    column-gap: 64px;
+    border-top: 1px solid var(--dark-line);
+  }
+
+  .service {
+    padding: 32px 0;
+    border-bottom: 1px solid var(--dark-line);
+  }
+
+  .service h3 {
+    font-size: 21px;
+  }
+
+  .service-text {
+    margin-top: 10px;
+  }
+
+  .proof {
+    margin-top: 12px;
+    color: var(--dark-muted);
+  }
+
+  .about {
+    padding-top: 112px;
+    padding-bottom: 56px;
+  }
+
+  .about-grid {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 48px 32px;
+  }
+
+  .about :global(.photo) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .about :global(.grad) {
+    object-position: center 40%;
+  }
+
+  .about :global(.tkd) {
+    object-position: center 60%;
+  }
+
+  .about :global(.moto) {
+    object-position: center 55%;
+  }
+
+  .about h3 {
+    margin-top: 24px;
+    font-size: 21px;
+    letter-spacing: -0.015em;
+  }
+
+  .about h3 + p {
+    margin-top: 8px;
+    max-width: 52ch;
+  }
+
+  .writing {
+    padding-top: 56px;
+    padding-bottom: 112px;
+  }
+
+  .writing-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 32px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 560px) {
+    .hero {
+      padding-top: 28px;
+      padding-bottom: 56px;
+      gap: 24px;
+    }
+
+    .hero h1 {
+      font-size: 34px;
+    }
+
+    .person {
+      margin-top: 20px;
+    }
+
+    .statement {
+      margin-top: 18px;
+      font-size: 17px;
+    }
+
+    .open {
+      margin-top: 12px;
+    }
+
+    .cta-row {
+      margin-top: 20px;
+      align-items: center;
+      gap: 8px 20px;
+    }
+
+    .cta-row .secondary-btn {
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+
+    .work-head {
+      padding-top: 56px;
+    }
+
+    .project {
+      padding-top: 64px;
+      padding-bottom: 64px;
+    }
+
+    .experience,
+    .services {
+      padding-top: 80px;
+      padding-bottom: 80px;
+    }
+
+    .role {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    .certs {
+      padding: 0;
+    }
+  }
+</style>

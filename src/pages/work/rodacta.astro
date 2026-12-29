@@ -1,0 +1,462 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Architecture from '../../components/Architecture.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
+import Icon from '../../components/Icon.astro';
+import VehiclePicker from '../../components/VehiclePicker.astro';
+import Arrow from '../../components/diagram/Arrow.astro';
+import Chips from '../../components/diagram/Chips.astro';
+import Flow from '../../components/diagram/Flow.astro';
+import Legend from '../../components/diagram/Legend.astro';
+import Node from '../../components/diagram/Node.astro';
+import Steps from '../../components/diagram/Steps.astro';
+import '../../styles/case.css';
+import '../../styles/diagram.css';
+
+import site from '../../assets/rodacta/site.png';
+import app from '../../assets/rodacta/app.png';
+import pieceFilter from '../../assets/rodacta/parts/filter.png';
+import pieceDisc from '../../assets/rodacta/parts/disc.png';
+import piecePiston from '../../assets/rodacta/parts/piston.png';
+import pieceShock from '../../assets/rodacta/parts/shock.png';
+import vehiclePhoto from '../../assets/rodacta/steps/vehicle-1-photo.png';
+import vehicleCutout from '../../assets/rodacta/steps/vehicle-2-cutout.png';
+import vehicleCartoon from '../../assets/rodacta/steps/vehicle-3-cartoon.png';
+import vehicleVector from '../../assets/rodacta/steps/vehicle-4-vector.png';
+import vehicleParts from '../../assets/rodacta/steps/vehicle-5-parts.png';
+import vehicleFinal from '../../assets/rodacta/steps/vehicle-6-final.png';
+import partPhoto from '../../assets/rodacta/steps/part-1-photo.jpg';
+import partModel from '../../assets/rodacta/steps/part-2-model.png';
+import partCorrections from '../../assets/rodacta/steps/part-3-corrections.png';
+import partRealism from '../../assets/rodacta/steps/part-4-realism.png';
+import partCompare from '../../assets/rodacta/steps/part-5-compare.png';
+
+const rest = [
+  {
+    icon: 'lucide:history',
+    title: 'Vehicle history and handover',
+    text: 'Services with their receipt and mileage, documents and photos. When the vehicle changes owner, its history can go with it.',
+  },
+  {
+    icon: 'lucide:globe',
+    title: 'Documents by country',
+    text: 'Rule files for 25 countries say which documents a vehicle and its driver need. Each file carries its sources and its review status; many still need a legal review.',
+  },
+  {
+    icon: 'lucide:workflow',
+    title: 'Services and events',
+    text: 'Vehicles, users, alerts, files and the rest live in separate services on AWS Lambda. They tell each other what happened through SNS and SQS. Many began in Python and now have a Rust version. In the webhook service, a typical call went from 2,412 ms to 64 ms.',
+  },
+  {
+    icon: 'lucide:store',
+    title: "More than the owner's app",
+    text: 'Workshops, fleets and partners have their own web applications, built with Next.js.',
+  },
+  {
+    icon: 'lucide:moon',
+    title: 'Background work without idle cost',
+    text: 'One control service in Rust wakes the background jobs only when there is something to do.',
+  },
+  {
+    icon: 'lucide:shield',
+    title: 'Privacy',
+    text: 'A push never shows the plate on a locked screen. Sensitive fields such as blood type or fingerprint are not stored as data.',
+  },
+];
+---
+
+<Base
+  title="Rodacta — case study · Darwin Herrera"
+  description="Rodacta keeps a vehicle's services, receipts, mileage and due dates together and reminds its owner before something expires. Rust and Python services on AWS, in a pilot."
+  ogType="article"
+  contactTitle="Building a product, or bringing agents into your team?"
+  contactText="Tell me on LinkedIn what you are building. I answer every message."
+  backToWork
+>
+  <section class="container case-hero">
+    <h1>The whole life of a vehicle, in one place</h1>
+    <p class="lede text-2">
+      Rodacta keeps a vehicle's services, receipts, mileage and due dates together, and reminds its owner before something
+      expires. I started it to practise; today it is a pilot with family and friends.
+    </p>
+    <dl class="case-meta">
+      <div><dt>Role</dt><dd>Creator and engineer, working with coding agents</dd></div>
+      <div><dt>Stack</dt><dd>Rust, Python, AWS Lambda, PostgreSQL, React, React Native</dd></div>
+      <div><dt>Status</dt><dd>Pilot with family and friends</dd></div>
+      <div><dt>Site</dt><dd><a href="https://rodacta.com/en/">rodacta.com</a> · private code</dd></div>
+    </dl>
+  </section>
+
+  <figure class="container case-figure">
+    <Image
+      src={site}
+      alt="Rodacta home page: the headline Everything that happens on the road, next to the app showing a motorcycle's mileage and service history"
+      widths={[640, 960, 1200]}
+      sizes="(min-width: 1264px) 1200px, 100vw"
+      class="shot full"
+      loading="eager"
+    />
+    <figcaption class="small muted">The public site, with an example vehicle in the app.</figcaption>
+  </figure>
+
+  <article class="container split case-section flush-top">
+    <h2 class="split-title">The problem</h2>
+    <div class="split-body text-2">
+      <p>
+        On every motorcycle trip I had the same three questions. When does the mandatory insurance expire? And the vehicle
+        inspection? When was the last oil change?
+      </p>
+      <p>
+        The answer was on a piece of paper in the glove box, on a sticker, or nowhere at all. When a vehicle is sold, that
+        history is usually lost with it.
+      </p>
+    </div>
+  </article>
+
+  <section class="band" aria-labelledby="driver-title">
+    <div class="container topic">
+      <h2 id="driver-title">What a driver gets</h2>
+      <p>
+        Papers, services and dates usually live in different places. Rodacta keeps them together and connects them, so each
+        one becomes useful at the right moment.
+      </p>
+      <div class="diagram panel">
+        <div class="flow">
+          <div class="column">
+            <p class="label">You keep</p>
+            <Node row icon="lucide:car" title="Your vehicle" text="Type, plate and mileage" />
+            <Node row icon="lucide:wallet" title="Your wallet" text="The vehicle’s papers, apart from your own licence" />
+            <Node row icon="lucide:wrench" title="Every service" text="Work done, mileage and a photo of the receipt" />
+            <Node row icon="lucide:map-pin" title="Your city" text="Where you drive" />
+          </div>
+          <Arrow />
+          <div class="column">
+            <p class="label">Rodacta connects</p>
+            <Node row strong icon="lucide:file-check" title="Which papers apply?" text="By country and type of vehicle" />
+            <Node row strong icon="lucide:calendar-clock" title="What expires, and when?" text="Insurance, inspections, licence" />
+            <Node row strong icon="lucide:gauge" title="What service comes next?" text="By date or by mileage" />
+            <Node row strong icon="lucide:route" title="Can you drive tomorrow?" text="City rule against your plate" />
+          </div>
+          <Arrow />
+          <div class="column">
+            <p class="label">You get</p>
+            <Node row icon="lucide:bell" title="A notice in time" text="On the phone, before it costs you" />
+            <Node row icon="lucide:history" title="A history with proof" text="What was done, when and at what mileage" />
+            <Node row icon="lucide:handshake" title="A clean handover" text="The buyer gets the history, not your personal data" />
+            <Node row icon="lucide:message-circle" title="Answers from your assistant" text="Through MCP, in development" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container topic" aria-labelledby="mcp-title">
+    <h2 id="mcp-title">Ask your own assistant about your vehicle</h2>
+    <p>An MCP server connects Rodacta with the AI assistant a person already uses.</p>
+    <div class="diagram panel">
+      <Flow
+        steps={[
+          { icon: 'lucide:message-circle', who: 'person', title: 'You ask', text: '“When is my next service, and can I drive tomorrow?”' },
+          { icon: 'lucide:bot', who: 'agent', title: 'Your assistant', text: 'Picks a tool from the Rodacta connector' },
+          { icon: 'lucide:car', who: 'code', strong: true, title: 'Rodacta', text: 'Answers with your own vehicles only' },
+        ]}
+      />
+      <div class="groups">
+        <div>
+          <p class="label">It can read</p>
+          <Chips items={['My vehicles', 'Status', 'Due dates', 'History', 'Statistics', 'Driving restrictions', 'Prices']} />
+        </div>
+        <div>
+          <p class="label">It can write, only if you switch it on</p>
+          <Chips items={['Vehicle', 'Mileage', 'Fuel', 'Maintenance', 'Reminder']} />
+        </div>
+      </div>
+      <p class="note">In development. Rodacta gives the facts; the assistant makes the suggestions.</p>
+    </div>
+    <Legend />
+  </section>
+
+  <section class="band" aria-labelledby="pictures-title">
+    <div class="container topic">
+      <h2 id="pictures-title">Pictures, from a photo to a drawing</h2>
+      <p>
+        Pick a vehicle and compare the photo that went in with the drawing Rodacta uses. The colour changes without drawing
+        it again.
+      </p>
+      <VehiclePicker />
+      <Steps
+        title="How a vehicle is drawn"
+        text="The passenger van above, at each step of its real run. Photo by Tokumeigakarinoaoshima, CC0."
+        steps={[
+          { title: 'Side photo', who: 'person', tool: 'Wikimedia Commons', text: 'A true side view with a free licence. If the wheels do not look round, it is not used.', image: vehiclePhoto, alt: 'Photo of a silver passenger van parked in front of a building' },
+          { title: 'Cutout', who: 'agent', tool: 'U²-Net, with rembg', text: 'A neural network separates the vehicle from the background.', image: vehicleCutout, alt: 'The van without its background' },
+          { title: 'Cartoon', who: 'agent', tool: 'OpenAI image generation, with Codex', text: 'An image model redraws it flat, twice. Code keeps the one closest to the outline of the photo.', image: vehicleCartoon, alt: 'Flat cartoon of the van with clean outlines' },
+          { title: 'Vector', who: 'code', tool: 'VTracer', text: 'Code turns the cartoon into shapes. They look right, but nothing says yet which one is a door.', image: vehicleVector, alt: 'Vector version of the van' },
+          { title: 'Parts', who: 'agent', tool: 'GPT-6.1 Sol, with Codex', text: 'An agent rebuilds it as 18 named parts and turns it to face right, so the app knows what to paint.', image: vehicleParts, alt: 'Map of the van with each part in its own colour and number' },
+          { title: 'Review', who: 'person', tool: 'Python checks, then me', text: 'Code scores the drawing against the house style. I compare it with the photo and decide.', image: vehicleFinal, alt: 'The finished drawing of the van' },
+        ]}
+      />
+      <Steps
+        title="How a spare part is made"
+        text="An open 6203 ball bearing, worked as an example from a photo with a free licence."
+        steps={[
+          { title: 'Evidence', who: 'agent', tool: 'Claude Opus 5.6, on Wikimedia Commons', text: 'A photo of that exact reference, with its number engraved, and its standard sizes: 17 × 40 × 12 mm.', link: { label: 'Photo by SimonWaldherr, CC BY-SA 4.0', href: 'https://commons.wikimedia.org/wiki/File:Kugellager_6203_C3.jpg' }, image: partPhoto, alt: 'Photo of a steel ball bearing engraved 6203 C3' },
+          { title: '3D model', who: 'agent', tool: 'Claude Sonnet 5.6, with CadQuery', text: 'An agent writes code that builds the shape from the sizes. This draft had only the size table, not the photo.', image: partModel, alt: 'First draft of the bearing: bare balls and a flat ring as the cage' },
+          { title: 'Corrections', who: 'agent', tool: 'Claude Opus 5.6, with CadQuery', text: 'A different model checks the draft against the photo. Here, the cage had to wrap each ball and carry its rivets.', image: partCorrections, alt: 'Corrected bearing: the cage covers each ball and has a rivet between each pair' },
+          { title: 'Realism', who: 'code', tool: 'Blender', text: 'Each surface gets its finish, such as ground steel, pressed steel, paint or rubber, and studio light.', image: partRealism, alt: 'The bearing in brushed steel with a soft shadow' },
+          { title: 'Compare', who: 'code', tool: 'OpenCV and SciPy', text: 'Code finds the angle of the photo and places the model there. Photo on the left, model on the right.', image: partCompare, alt: 'Half photo, half 3D model of the bearing, joined at the middle with the rings lined up' },
+          { title: 'Approve', who: 'person', text: 'I look at every part before it is used. I have sent parts back because their proportions did not match the real ones.', icon: 'lucide:badge-check' },
+        ]}
+      />
+      <figure class="parts">
+        <div class="parts-card">
+          <ul class="pieces">
+            {[
+              { name: 'Oil filter', image: pieceFilter, alt: 'Blue oil filter with a metal lid' },
+              { name: 'Brake disc', image: pieceDisc, alt: 'Steel brake disc with a black centre' },
+              { name: 'Piston kit', image: piecePiston, alt: 'Piston with its pin, rings and clips' },
+              { name: 'Shock absorber', image: pieceShock, alt: 'Shock absorber with a black spring' },
+            ].map((piece) => (
+              <li>
+                <Image src={piece.image} alt={piece.alt} widths={[300, 600]} sizes="(min-width: 768px) 270px, 45vw" />
+                <span>{piece.name}</span>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <Icon name="lucide:layers" size={24} />
+            <span>
+              <strong>A spare part takes about 336,000 tokens (about $2.34 USD on the Claude API).</strong> That is 118 million
+              tokens for 351 parts, with their corrections and reviews. The count leaves out context read again and the main
+              coding session. The price is the API list price, not a bill, and does include context read again.
+            </span>
+          </p>
+        </div>
+        <figcaption class="small muted">
+          Four of the 351 parts drawn so far, with the realistic finish. Tokens from the factory console, 28 December 2026.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="container case-section case-arch" aria-labelledby="arch-title">
+    <div class="split">
+      <h2 id="arch-title" class="split-title">Inside one service</h2>
+      <p class="split-body text-2">
+        One Rust service, simplified, and what surrounds it. Lambda receives the request, use cases work over the domain,
+        and storage and messages sit behind ports.
+      </p>
+    </div>
+    <Architecture
+      summary="Rodacta architecture, one service: the web app, the mobile app and an AI assistant through the MCP server send signed-in requests. AWS Lambda receives them and calls use cases over a domain of vehicles, owners and workshops. Adapters connect PostgreSQL, SNS and SQS, and other services."
+      clients={[
+        { icon: 'si:react', title: 'Web app', detail: 'React' },
+        { icon: 'si:react', title: 'Mobile app', detail: 'React Native · Expo' },
+        { icon: 'lucide:message-square', title: 'AI assistant', detail: 'MCP server · in development' },
+      ]}
+      clientLink="Signed-in requests"
+      entry={{ icon: 'lucide:zap', title: 'AWS Lambda', detail: 'HTTP requests and queued events' }}
+      useCases={['Vehicle profile', 'Ownership', 'Workshop access']}
+      domain={['Vehicles', 'Owners', 'Workshops']}
+      adapters={[
+        { icon: 'si:postgresql', title: 'PostgreSQL', detail: "The service's own data" },
+        { icon: 'lucide:radio-tower', title: 'SNS and SQS', detail: 'Tells other services what happened' },
+        { icon: 'lucide:server', title: 'Other services', detail: 'Files and workshops, called by contract' },
+      ]}
+      adapterLink="Through ports the core defines"
+    />
+  </section>
+
+  <section class="band" aria-labelledby="factory-title">
+    <div class="container topic">
+      <h2 id="factory-title">Built by a software factory</h2>
+      <p>
+        Coding agents do much of the implementation, inside a process I designed. It grew into a project of its own.
+      </p>
+      <div class="diagram panel">
+        <Flow
+          steps={[
+            { icon: 'lucide:ticket', title: 'An item', text: 'A feature, a bug or something seen in production' },
+            { icon: 'lucide:hammer', who: 'agent', title: 'An agent builds', text: 'With its test, inside written rules' },
+            { icon: 'lucide:eye', who: 'agent', title: 'Another reviews', text: 'Never the one that built it' },
+            { icon: 'lucide:layers', who: 'code', title: 'Quality', text: 'Up to nine layers of proof' },
+            { icon: 'lucide:badge-check', who: 'person', strong: true, title: 'I approve', text: 'Nothing reaches production before' },
+          ]}
+        />
+      </div>
+      <p class="factory-link">
+        <a class="arrow-link" href="/work/software-factory/">See how the factory works <ArrowIcon size={14} /></a>
+      </p>
+    </div>
+  </section>
+
+  <section class="container topic" aria-labelledby="rest-title">
+    <h2 id="rest-title">Everything else, in short</h2>
+    <p>Open what interests you.</p>
+    <div class="folds">
+      {
+        rest.map((item) => (
+          <details>
+            <summary>
+              <span>
+                <Icon name={item.icon} size={20} />
+                {item.title}
+              </span>
+            </summary>
+            <p>{item.text}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="case-dark" aria-labelledby="phone-title">
+    <div class="container inner">
+      <div class="copy">
+        <h2 id="phone-title">The history, in your pocket</h2>
+        <p>
+          Each vehicle shows its mileage, what was done, what is about to expire and what comes next. Every item comes from
+          something the owner logged: a date, a mileage reading or a receipt.
+        </p>
+      </div>
+      <div class="media">
+        <Image
+          src={app}
+          alt="Rodacta on a phone: a 2019 motorcycle with its mileage, an oil change with receipt, an insurance reminder and the next planned service"
+          widths={[300, 600]}
+          sizes="300px"
+          class="phone rodacta-phone"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="container split case-section">
+    <h2 class="split-title">Where it stands</h2>
+    <div class="split-body text-2">
+      <p>
+        Rodacta is a <strong>pilot with family and friends</strong>, with no revenue yet. It works on the web; the Android
+        and iOS apps are coming to the stores.
+      </p>
+      <p>
+        What began as practice became the project where I learn how far one engineer can go with coding agents, and which
+        decisions should stay with a person.
+      </p>
+      <p class="tech-line">
+        Rust · Python · AWS Lambda · SNS / SQS · PostgreSQL · React · Next.js · React Native · Expo · MCP · Claude Code
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .case-figure :global(.full) {
+    width: 100%;
+  }
+
+  .parts {
+    margin: 32px 0 0;
+  }
+
+  .parts-card {
+    padding: clamp(12px, 2vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+
+  .parts-card :global(img) {
+    width: 100%;
+  }
+
+  .pieces {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  @media (min-width: 768px) {
+    .pieces {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .parts-card p {
+    margin-top: 20px;
+    display: flex;
+    gap: 14px;
+    max-width: 78ch;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .parts-card :global(.icon) {
+    color: var(--accent);
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .parts figcaption {
+    margin-top: 14px;
+  }
+
+  .factory-link {
+    margin-top: 28px;
+    font-weight: 500;
+  }
+
+  .folds {
+    margin-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .folds details {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .folds summary {
+    padding: 16px 0;
+    cursor: pointer;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .folds summary span {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    vertical-align: middle;
+  }
+
+  .folds summary > span {
+    margin-left: 6px;
+  }
+
+  .folds :global(.icon) {
+    color: var(--accent);
+  }
+
+  .folds p {
+    margin-bottom: 22px;
+    max-width: 68ch;
+    color: var(--text-2);
+  }
+
+  .media :global(.rodacta-phone) {
+    width: min(300px, 100%);
+    border-radius: 40px;
+  }
+</style>

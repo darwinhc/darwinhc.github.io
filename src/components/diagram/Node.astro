@@ -1,0 +1,83 @@
+---
+// One box of a diagram. `row` puts the icon beside the text.
+import Icon from '../Icon.astro';
+import Badge from './Badge.astro';
+
+export interface Props {
+  title: string;
+  text: string;
+  icon?: string;
+  who?: 'person' | 'agent' | 'code';
+  strong?: boolean;
+  row?: boolean;
+}
+const { title, text, icon, who, strong = false, row = false } = Astro.props;
+---
+
+<div class:list={['node', { strong, row }]}>
+  {row && icon && <Icon name={icon} size={22} class="node-icon" />}
+  {
+    !row && (icon || who) && (
+      <div class="head">
+        {icon && <Icon name={icon} size={24} class="node-icon" />}
+        {who && <Badge who={who} />}
+      </div>
+    )
+  }
+  <div class="body">
+    <p class="title">{title}</p>
+    <p class="text">{text}</p>
+  </div>
+</div>
+
+<style>
+  .node {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .strong {
+    border: 2px solid var(--accent);
+  }
+
+  .row {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 14px;
+  }
+
+  .head {
+    margin-bottom: 10px;
+    min-height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .node :global(.node-icon) {
+    color: var(--accent);
+  }
+
+  .body {
+    min-width: 0;
+  }
+
+  .title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .text {
+    margin-top: 5px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+</style>

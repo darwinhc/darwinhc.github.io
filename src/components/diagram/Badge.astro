@@ -1,0 +1,40 @@
+---
+// Who does a step: a person, a model or agent, or fixed code.
+interface Props {
+  who: 'person' | 'agent' | 'code';
+}
+const { who } = Astro.props;
+const names = { person: 'Person', agent: 'AI', code: 'Code' };
+---
+
+<span class:list={['badge', who]}>{names[who]}</span>
+
+<style>
+  .badge {
+    flex: none;
+    padding: 1px 9px;
+    border: 1px solid;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  .person {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .agent {
+    border-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .code {
+    border-color: var(--line-strong);
+    background: #f4f4f5;
+    color: var(--text-2);
+  }
+</style>

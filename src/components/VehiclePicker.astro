@@ -1,0 +1,320 @@
+---
+// Pick a vehicle: the photo that went in, the drawing that came out, in any colour.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
+import { vehicles } from '../data/vehicles';
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/rodacta/photos/*.jpg', { eager: true });
+const drawings = import.meta.glob<string>('../assets/rodacta/drawings/*.svg', { eager: true, query: '?raw', import: 'default' });
+
+const items = vehicles.map((vehicle) => {
+  const svg = drawings[`../assets/rodacta/drawings/${vehicle.key}.svg`];
+  return {
+    ...vehicle,
+    photo: photos[`../assets/rodacta/photos/${vehicle.key}.jpg`].default,
+    viewBox: svg.match(/viewBox="([^"]+)"/)?.[1],
+    shapes: svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>')),
+    count: vehicle.tokens.toLocaleString('en-US'),
+  };
+});
+const first = items[0];
+const colours = [
+  { name: 'Red', value: '#c8102e' },
+  { name: 'Blue', value: '#1d4ed8' },
+  { name: 'Green', value: '#2f7d4f' },
+  { name: 'Yellow', value: '#f2b705' },
+  { name: 'Black', value: '#202225' },
+];
+---
+
+<vehicle-picker class="picker">
+  <svg aria-hidden="true" width="0" height="0" class="shapes">
+    {items.map((v) => <symbol id={`veh-${v.key}`} viewBox={v.viewBox} set:html={v.shapes} />)}
+  </svg>
+
+  <div class="pair">
+    <div>
+      {
+        items.map((v) => (
+          <figure data-photo={v.key} hidden={v !== first}>
+            <div class="stage photo">
+              <Image
+                src={v.photo}
+                alt={`Photo of a ${v.model}, side view`}
+                widths={[480, 960]}
+                sizes="(min-width: 1024px) 560px, 100vw"
+              />
+            </div>
+            <figcaption>
+              <strong>Photo in.</strong> {v.model}, by {v.author},{' '}
+              {v.licenceUrl ? <a href={v.licenceUrl}>{v.licence}</a> : v.licence},{' '}
+              <a href={v.source}>Wikimedia Commons</a>
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    <figure>
+      <div class="stage drawing" data-drawing>
+        <svg role="img" aria-label={`Drawing of a ${first.name.toLowerCase()}`} width="100%" height="100%">
+          <use href={`#veh-${first.key}`}></use>
+        </svg>
+      </div>
+      <figcaption class="paint-row">
+        <span>
+          <strong>Drawing out.</strong> Adapted from the photo with about <span data-tokens>{first.count}</span> tokens.{' '}
+          {
+            items
+              .filter((v) => v.licence.startsWith('CC BY-SA'))
+              .map((v) => (
+                <span data-licence={v.key} hidden={v !== first}>
+                  Shared under <a href={v.licenceUrl}>{v.licence}</a>, like the photo.{' '}
+                </span>
+              ))
+          }
+          <span class="needs-js">Paint it:</span>
+        </span>
+        <span role="group" aria-label="Paint colour" class="paints needs-js">
+          <button type="button" class="paint" data-paint="initial" title="Original colour" aria-label="Original colour" aria-pressed="true">
+            <Icon name="lucide:rotate-ccw" size={18} />
+          </button>
+          {
+            colours.map((c) => (
+              <button type="button" class="paint" data-paint={c.value} title={c.name} aria-label={c.name} aria-pressed="false">
+                <span style={`background: ${c.value}`} />
+              </button>
+            ))
+          }
+          <label class="paint any" title="Any colour">
+            <input type="color" aria-label="Any colour" value="#7c3aed" />
+          </label>
+        </span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="rail needs-js" role="group" aria-label="Choose a vehicle">
+    {
+      items.map((v) => (
+        <button type="button" data-pick={v.key} data-name={v.name.toLowerCase()} data-count={v.count} aria-pressed={v === first ? 'true' : 'false'}>
+          <svg aria-hidden="true" width="100%" height="48">
+            <use href={`#veh-${v.key}`} />
+          </svg>
+          <span>{v.name}</span>
+        </button>
+      ))
+    }
+  </div>
+</vehicle-picker>
+
+<script>
+  class VehiclePicker extends HTMLElement {
+    connectedCallback() {
+      const drawing = this.querySelector<HTMLElement>('[data-drawing]')!;
+      const picks = [...this.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+      const paints = [...this.querySelectorAll<HTMLButtonElement>('[data-paint]')];
+      const photos = [...this.querySelectorAll<HTMLElement>('[data-photo]')];
+      const licences = [...this.querySelectorAll<HTMLElement>('[data-licence]')];
+      const press = (all: HTMLElement[], on?: HTMLElement) =>
+        all.forEach((el) => el.setAttribute('aria-pressed', String(el === on)));
+      const paint = (value: string, button?: HTMLElement) => {
+        drawing.style.setProperty('--paint', value);
+        press(paints, button);
+      };
+
+      paints.forEach((button) => button.addEventListener('click', () => paint(button.dataset.paint!, button)));
+      this.querySelector<HTMLInputElement>('input[type="color"]')!.addEventListener('input', (event) =>
+        paint((event.target as HTMLInputElement).value),
+      );
+      picks.forEach((button) =>
+        button.addEventListener('click', () => {
+          const { pick, name, count } = button.dataset;
+          press(picks, button);
+          photos.forEach((figure) => (figure.hidden = figure.dataset.photo !== pick));
+          licences.forEach((line) => (line.hidden = line.dataset.licence !== pick));
+          drawing.querySelector('use')!.setAttribute('href', `#veh-${pick}`);
+          drawing.querySelector('svg')!.setAttribute('aria-label', `Drawing of a ${name}`);
+          this.querySelector('[data-tokens]')!.textContent = count!;
+          paint('initial', paints[0]);
+        }),
+      );
+      this.classList.add('ready');
+    }
+  }
+  customElements.define('vehicle-picker', VehiclePicker);
+</script>
+
+<style>
+  .picker {
+    display: block;
+    margin-top: 40px;
+  }
+
+  .picker:not(.ready) .needs-js {
+    display: none;
+  }
+
+  .shapes {
+    position: absolute;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  figure {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .stage {
+    aspect-ratio: 3 / 2;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #f4f4f5;
+  }
+
+  .stage :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .drawing {
+    padding: 20px;
+    background: #fff;
+  }
+
+  .drawing svg,
+  .rail svg {
+    display: block;
+  }
+
+  figcaption {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .paint-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+  }
+
+  .paints {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .paint {
+    --size: 36px;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .paint > span[style] {
+    width: calc(var(--size) - 10px);
+    height: calc(var(--size) - 10px);
+    border-radius: 50%;
+  }
+
+  .paint[aria-pressed='true'] {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .any {
+    padding: 4px;
+    background: conic-gradient(#c8102e, #f2b705, #2f7d4f, #1d4ed8, #7c3aed, #c8102e) content-box;
+  }
+
+  .any input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .any:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .rail {
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .rail button {
+    min-width: 0;
+    padding: 10px 8px 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text-2);
+  }
+
+  .rail button > span {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .rail button:hover {
+    border-color: #a1a1aa;
+  }
+
+  .rail button[aria-pressed='true'] {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rail {
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    }
+
+    .paint {
+      --size: 44px;
+    }
+  }
+</style>

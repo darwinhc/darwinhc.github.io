@@ -1,0 +1,24 @@
+---
+import Badge from './Badge.astro';
+---
+
+<p class="legend small muted">
+  <span><Badge who="person" /> a person decides</span>
+  <span><Badge who="agent" /> a model or an agent does it</span>
+  <span><Badge who="code" /> fixed rules, same answer every time</span>
+</p>
+
+<style>
+  .legend {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+</style>

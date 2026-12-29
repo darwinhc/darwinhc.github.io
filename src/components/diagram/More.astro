@@ -1,0 +1,42 @@
+---
+interface Props {
+  title: string;
+  items: string[];
+}
+const { title, items } = Astro.props;
+---
+
+<details>
+  <summary>{title}</summary>
+  <ul>
+    {items.map((item) => <li>{item}</li>)}
+  </ul>
+</details>
+
+<style>
+  details {
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    padding: 12px 0;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  ul {
+    margin: 0 0 18px;
+    padding-left: 20px;
+    max-width: 75ch;
+    font-size: 16px;
+    color: var(--text-2);
+  }
+
+  li {
+    margin-top: 8px;
+  }
+</style>

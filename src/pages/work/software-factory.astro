@@ -1,0 +1,498 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Arrow from '../../components/diagram/Arrow.astro';
+import Chips from '../../components/diagram/Chips.astro';
+import Flow from '../../components/diagram/Flow.astro';
+import Layer from '../../components/diagram/Layer.astro';
+import Legend from '../../components/diagram/Legend.astro';
+import More from '../../components/diagram/More.astro';
+import Node from '../../components/diagram/Node.astro';
+import Then from '../../components/diagram/Then.astro';
+import '../../styles/case.css';
+import '../../styles/diagram.css';
+
+import memory from '../../assets/factory/memory.png';
+import memoryDetail from '../../assets/factory/memory-detail.webp';
+import deployments from '../../assets/factory/console-deployments.webp';
+import workflows from '../../assets/factory/console-workflows.webp';
+import quality from '../../assets/factory/console-quality.png';
+
+const memoryAlt =
+  'The shared memory drawn as a constellation: thousands of points, each a finding, decision, correction or handoff, tied to the part of the system it is about';
+const memoryCounts = [
+  { colour: '#6e8bff', text: '3,146 findings' },
+  { colour: '#ffffff', text: '701 decisions' },
+  { colour: '#c6f432', text: '430 corrections' },
+  { colour: '#ff9f5a', text: '39 handoffs' },
+];
+
+const views = [
+  {
+    icon: 'lucide:rocket',
+    title: 'What runs in each environment',
+    text: 'The exact version in development and in production, and how far each one is behind.',
+    image: deployments,
+    alt: 'Deployment view: services with their version in development and production and the commits each is behind',
+  },
+  {
+    icon: 'lucide:list-ordered',
+    title: 'Agents that work on a schedule',
+    text: 'Each one leaves a report to read, with the tokens it used.',
+    image: workflows,
+    alt: 'Workflows view: scheduled agents with their timetable, last result and tokens used',
+  },
+  {
+    icon: 'lucide:layers',
+    title: 'What is proven and what is not',
+    text: 'Each process of the alert service, against each layer of tests.',
+    image: quality,
+    alt: 'Certification grid for the alert service: each row is a process and each column a layer of tests',
+  },
+];
+
+const profiles = [
+  ['Coordination', 'lucide:workflow'],
+  ['Strategy', 'lucide:compass'],
+  ['Product', 'lucide:target'],
+  ['Backend', 'lucide:server'],
+  ['Web and mobile', 'lucide:smartphone'],
+  ['Design', 'lucide:palette'],
+  ['Infrastructure', 'lucide:cloud'],
+  ['Marketing', 'lucide:megaphone'],
+  ['Sales', 'lucide:handshake'],
+  ['Finance', 'lucide:coins'],
+  ['Legal and privacy', 'lucide:scale'],
+  ['Decision history', 'lucide:history'],
+];
+---
+
+<Base
+  title="Software factory — case study · Darwin Herrera"
+  description="A software factory where specialised agents build, test and review the software with a shared memory and rules they cannot skip, and a person decides what reaches production."
+  ogType="article"
+  contactTitle="Bringing agents into your team, with limits that hold?"
+  contactText="Tell me on LinkedIn what you are building. I answer every message."
+  backToWork
+>
+  <section class="container case-hero">
+    <h1 class="wide">A software factory where agents build and a person decides</h1>
+    <p class="lede text-2">
+      Specialised agents build, test and review the software. They share one memory, follow rules they cannot skip, and
+      stop when a decision is mine. Today the factory builds Rodacta.
+    </p>
+    <dl class="case-meta">
+      <div><dt>Role</dt><dd>Creator: process, rules and architecture</dd></div>
+      <div><dt>Stack</dt><dd>Claude Code, Graphiti, Neo4j, Python, Rust, OpenSpec</dd></div>
+      <div><dt>Status</dt><dd>In use to build Rodacta; some parts still planned</dd></div>
+      <div><dt>Code</dt><dd>Private, an internal tool</dd></div>
+    </dl>
+  </section>
+
+  <figure class="container case-figure memory">
+    <Image src={memory} alt={memoryAlt} widths={[900, 1200, 2400]} sizes="(min-width: 1264px) 1200px, 100vw" class="whole" loading="eager" />
+    <Image src={memoryDetail} alt={memoryAlt} widths={[400, 800, 1200]} sizes="100vw" class="detail" loading="eager" />
+    <figcaption class="small muted">
+      The factory’s real memory on 28 December 2026. Each point is something an agent left for the others, tied to the
+      part of the system it is about.
+    </figcaption>
+    <ul class="counts small muted">
+      {memoryCounts.map((c) => <li><span class="dot" style={`background: ${c.colour}`} />{c.text}</li>)}
+    </ul>
+  </figure>
+
+  <article class="container split case-section flush-top">
+    <h2 class="split-title">The problem</h2>
+    <div class="split-body text-2">
+      <p>
+        Agents write code fast. That moves the problem somewhere else: who decided this, was it tested, may it go to
+        production, and what did another agent already learn?
+      </p>
+      <p>
+        Telling them in a prompt was not enough, because in a long session an instruction gets lost. So the rules became
+        part of the machinery, and what one agent learns goes to a memory that all of them can ask.
+      </p>
+    </div>
+  </article>
+
+  <section class="band" aria-labelledby="parts-title">
+    <div class="container topic">
+      <h2 id="parts-title">What the factory is made of</h2>
+      <p>Each part has one job, and the next one checks it.</p>
+      <div class="diagram">
+        <Layer title="Knowledge" text="What every agent reads before it starts" icon="lucide:book-open" tint>
+          <div class="cards">
+            <Node icon="si:notion" title="Notion" text="Accepted decisions, open questions and who owns each repository" />
+            <Node icon="lucide:file-text" title="OpenSpec" text="What each change must do, and how to verify it" />
+            <Node icon="si:neo4j" title="Shared memory" text="Graphiti on Neo4j: findings, corrections and handoffs between agents" />
+            <Node icon="si:github" title="GitHub" text="The code, and each process written down: a diagram, its steps and what is still planned" />
+          </div>
+        </Layer>
+        <Then>An open decision stops the work here, until I answer</Then>
+        <Layer title="Work" text="From an item to a reviewed change" icon="lucide:hammer">
+          <Flow
+            steps={[
+              { icon: 'si:jira', who: 'agent', title: 'Jira', text: 'The item must meet nine conditions to be ready' },
+              { icon: 'lucide:list-ordered', who: 'code', title: 'Dispatcher', text: 'Orders the queue within limits. It only observes for now.' },
+              { icon: 'lucide:bot', who: 'agent', strong: true, title: 'Specialised agents', text: 'Backend, web, mobile, data, infrastructure' },
+              { icon: 'lucide:git-pull-request', who: 'agent', title: 'Pull request', text: 'Reviewed by a different agent' },
+            ]}
+          />
+        </Layer>
+        <Then>Second failure with the same cause: the agent stops and reports</Then>
+        <Layer title="Quality" text="Nine layers. Each process needs its own set." icon="lucide:layers" tint>
+          <div class="groups tests">
+            <div><p>The system</p><Chips items={['Unit', 'Contract', 'Integration']} /></div>
+            <div><p>The screen</p><Chips items={['Functional', 'Visual', 'Design']} /></div>
+            <div><p>The person</p><Chips items={['Language', 'Accessibility', 'Review']} /></div>
+          </div>
+          <p class="bug">
+            <strong>Every bug leaves a test behind.</strong> It carries the bug’s Jira key, fails without the fix and passes
+            with it.
+          </p>
+        </Layer>
+        <Then>Evidence is recorded, layer by layer</Then>
+        <Layer title="Delivery" text="OWE, the deployment engine, written in Rust" icon="lucide:rocket">
+          <Flow
+            steps={[
+              { icon: 'lucide:list-checks', who: 'code', title: 'Plan', text: 'Shows every step before anything changes' },
+              { icon: 'lucide:flask-conical', who: 'code', title: 'Development', text: 'The exact plan runs, and can resume after a failure' },
+              { icon: 'lucide:badge-check', who: 'person', strong: true, title: 'Approve', text: 'Production needs my yes to that same plan' },
+              { icon: 'lucide:rocket', who: 'code', title: 'Production', text: 'Only that plan can run' },
+            ]}
+          />
+        </Layer>
+        <p class="again"><Icon name="lucide:refresh-cw" size={18} /> What happens in production comes back as new items and shared findings</p>
+      </div>
+      <More
+        title="Why it is built this way"
+        items={[
+          'Notion holds what was decided. The shared memory only helps agents find what others learned; it never replaces a decision.',
+          'The memory answers first from a small local database, so the agents keep working when Neo4j is off.',
+          'The dispatcher looks at the machine, the use of the AI accounts, money and the kind of work. The tightest limit wins, and it writes down why.',
+          'A regression test goes at the lowest level that can reproduce the bug. Only bugs that need the real cloud are tested in the development environment.',
+          'Each process has its own folder in GitHub, with a BPMN-style diagram anyone can copy, and the date it was last checked against the code.',
+          'A process counts as certified only when every layer it needs has passed.',
+        ]}
+      />
+    </div>
+  </section>
+
+  <section class="container topic" aria-labelledby="memory-title">
+    <h2 id="memory-title">One memory for every agent</h2>
+    <p>Each AI session starts empty. The shared memory gives it what the others already found.</p>
+    <div class="diagram panel">
+      <Flow
+        steps={[
+          { icon: 'lucide:lightbulb', who: 'agent', title: 'An agent learns something', text: 'A finding, a decision, a correction or a handoff' },
+          { icon: 'lucide:database', who: 'code', title: 'Saved at once', text: 'In a small local database, so everyone sees it right away' },
+          { icon: 'si:neo4j', who: 'code', strong: true, title: 'Joined to the graph', text: 'Graphiti on Neo4j links it to goals, repositories, changes and tasks' },
+          { icon: 'lucide:search', who: 'agent', title: 'Another agent asks', text: 'It gets a short packet about its own task, never the whole graph' },
+          { icon: 'lucide:link', who: 'agent', title: 'It checks the source', text: 'The memory points to the place that holds the truth' },
+        ]}
+      />
+      <p class="label">Why a graph: knowledge crosses from one job to another</p>
+      <Flow
+        links={['increases', 'constrains']}
+        steps={[
+          { icon: 'lucide:server', title: 'A technical decision', text: 'Which database keeps the pilot’s analytics. Found by infrastructure.' },
+          { icon: 'lucide:coins', title: 'A limit on cost', text: 'Set by finance' },
+          { icon: 'lucide:target', title: 'A product goal', text: 'Grow without spending more than the plan' },
+        ]}
+      />
+      <p class="note">Nobody had to pass the message along. The agent that asks about cost finds the technical decision too.</p>
+    </div>
+    <More
+      title="How it stays reliable"
+      items={[
+        'A correction replaces what it corrects. The old version stays as history and is not shown as current.',
+        'A finding older than 30 days leaves the results unless it is still open or a current decision cites it. Decisions never expire.',
+        'Each item says who wrote it, when, how sure they were and where to check it.',
+        'If Neo4j is off, the agents keep working with the local database.',
+        'It is a memory, not an authority: approved decisions live in Notion, and behaviour in OpenSpec.',
+      ]}
+    />
+  </section>
+
+  <section class="band" aria-labelledby="change-title">
+    <div class="container topic">
+      <h2 id="change-title">The path of one change</h2>
+      <p>From something to fix to something proven.</p>
+      <div class="diagram panel">
+        <Flow
+          steps={[
+            { icon: 'lucide:inbox', title: 'It arrives', text: 'A production alert, a workflow finding or a Jira item' },
+            { icon: 'lucide:hammer', who: 'agent', title: 'Build', text: 'A specialised agent writes the change and its test' },
+            { icon: 'lucide:eye', who: 'agent', title: 'Review', text: 'A different agent. A second failure stops the line.' },
+            { icon: 'lucide:layers', who: 'code', title: 'Certify', text: 'The layers this process needs must pass' },
+            { icon: 'lucide:flask-conical', who: 'code', title: 'Development', text: 'Merged and deployed with OWE' },
+            { icon: 'lucide:rocket', who: 'person', strong: true, title: 'Production', text: 'I run it, from a plan already prepared' },
+          ]}
+        />
+      </div>
+      <Legend />
+      <More
+        title="What exists and what comes next"
+        items={[
+          'Working today: building, review by another agent, certification, deployment to development, the plan for production, and the Console.',
+          'Planned: an automatic receiver for alerts, a dispatcher that is always on, and a live view of the queue.',
+        ]}
+      />
+    </div>
+  </section>
+
+  <section class="container topic" aria-labelledby="rules-title">
+    <h2 id="rules-title">Rules an agent cannot skip</h2>
+    <p>
+      Rules live in one place, and small programs check them before and after each AI call. The agent does not have to
+      remember them.
+    </p>
+    <div class="diagram">
+      <p class="label">What happens around each Claude call</p>
+      <div class="flow">
+        <div class="column">
+          <p class="label">Before</p>
+          <Node row icon="lucide:play" title="The session opens" text="The workspace rules are loaded" />
+          <Node row icon="lucide:users" title="A helper agent starts" text="It receives the decisions closest to its task" />
+          <Node row icon="lucide:circle-question-mark" title="A question for me" text="Past decisions are searched first, in case one already answers it" />
+        </div>
+        <Arrow />
+        <div class="column">
+          <p class="label">The gate</p>
+          <Node
+            row
+            strong
+            icon="lucide:key-round"
+            title="May this change happen?"
+            text="It needs a signed pass, valid for 12 hours, for that repository and that subject. Without it, or with a decision still open, the change is blocked."
+          />
+        </div>
+        <Arrow />
+        <div class="column">
+          <p class="label">After</p>
+          <Node row icon="lucide:file-pen" title="A file changed" text="Screens get an automatic design check" />
+          <Node
+            row
+            icon="lucide:flag"
+            title="The agent wants to finish"
+            text="Design work needs its final review, and the agent cannot hand me work that is its own"
+          />
+        </div>
+      </div>
+      <Layer title="Rules" text="Where an agent finds what it must respect" icon="lucide:gavel">
+        <div class="cards">
+          <Node icon="lucide:gavel" title="Decisions" text="Accepted ones are binding. Open ones block the work they affect." />
+          <Node
+            icon="lucide:tag"
+            title="The brand"
+            text="One file sets the product name. Agents read it first and never write it by hand. Voice and look have their own guides."
+          />
+          <Node icon="lucide:lock" title="Component locks" text="Two agents cannot change the same component at once" />
+          <Node icon="lucide:git-branch" title="Git" text="Each repository keeps its own boundaries and history" />
+        </div>
+      </Layer>
+      <Layer title="Profiles" text="A role for each job, with its own limits" icon="lucide:users" tint>
+        <Chips items={profiles.map(([name]) => name)} icons={profiles.map(([, icon]) => icon)} />
+        <p class="aside">
+          The coordinator cannot edit code: it has to delegate. Behind the profiles are specialised agents, such as one for
+          database changes and one that only looks for what is missing.
+        </p>
+      </Layer>
+      <Layer title="Skills" text="Written procedures an agent loads when it needs them" icon="lucide:graduation-cap">
+        <Chips
+          items={[
+            'Check governance',
+            'Find past decisions',
+            'Share what was learned',
+            'Propose a change',
+            'Apply a change',
+            'Verify a change',
+            'Research a market',
+            'Try to disprove a claim',
+            'Prepare design work',
+            'Turn lessons into rules',
+          ]}
+        />
+      </Layer>
+    </div>
+    <More
+      title="Why hooks and not only instructions"
+      items={[
+        'An instruction can be forgotten in a long session. A hook runs every time, whatever the agent remembers.',
+        'The gate signs its own passes. An agent cannot write one or edit the files where they are kept.',
+        'If the gate itself fails, the change does not happen. If the memory search fails, the work goes on without it.',
+      ]}
+    />
+  </section>
+
+  <section class="band" aria-labelledby="console-title">
+    <div class="container topic">
+      <h2 id="console-title">A window to watch it</h2>
+      <p>
+        The console reads the factory’s sources and puts them on one screen: the deployments, the agents and the tests.
+      </p>
+      <div class="views">
+        {
+          views.map((view) => (
+            <figure>
+              <figcaption>
+                <h3>
+                  <Icon name={view.icon} size={22} />
+                  {view.title}
+                </h3>
+                <p>{view.text}</p>
+              </figcaption>
+              <Image src={view.image} alt={view.alt} widths={[900, 1200, 1696]} sizes="(min-width: 1264px) 1200px, 900px" />
+            </figure>
+          ))
+        }
+      </div>
+      <p class="small muted views-note">Real screens from 28 December 2026. Labels translated and costs left out for this page.</p>
+    </div>
+  </section>
+
+  <section class="container split case-section">
+    <h2 class="split-title">Where it stands</h2>
+    <div class="split-body text-2">
+      <p>
+        The factory builds <a href="/work/rodacta/">Rodacta</a> and its own tools. The deployment engine knows nothing about
+        the product, so it can serve others.
+      </p>
+      <p>A rule that a program checks is worth more than a page of advice.</p>
+      <p class="tech-line">Claude Code · Graphiti · Neo4j · SQLite · Python · Rust · OpenSpec · Notion · Jira</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .case-hero h1.wide {
+    max-width: 900px;
+  }
+
+  .memory :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+
+  .memory :global(.detail) {
+    display: none;
+  }
+
+  .counts {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+
+  .counts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--muted);
+    border-radius: 50%;
+  }
+
+  .tests p,
+  .aside {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .aside {
+    margin-top: 14px;
+  }
+
+  .bug {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .bug strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .again {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .views {
+    margin-top: 40px;
+    display: grid;
+    gap: 56px;
+  }
+
+  .views figure {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .views figcaption {
+    margin-bottom: 16px;
+    max-width: 68ch;
+  }
+
+  .views h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .views figcaption p {
+    margin-top: 6px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .views :global(img) {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .views-note {
+    margin-top: 56px;
+  }
+
+  @media (max-width: 900px) {
+    .memory :global(.whole) {
+      display: none;
+    }
+
+    .memory :global(.detail) {
+      display: block;
+    }
+
+    /* A whole screen is unreadable on a phone: show its top left part. */
+    .views :global(img) {
+      height: 300px;
+      object-fit: cover;
+      object-position: left top;
+    }
+  }
+</style>
