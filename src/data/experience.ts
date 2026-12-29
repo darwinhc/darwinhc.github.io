@@ -10,9 +10,9 @@ interface Role {
 export const experience: Role[] = [
   {
     years: '2026 — now',
-    title: 'Creator',
+    title: 'Personal projects',
     company: 'Rodacta and a software factory',
-    context: 'Personal projects; Rodacta is in a pilot with family and friends',
+    context: 'Built to practise architecture and work with coding agents',
     highlights: [],
   },
   {
