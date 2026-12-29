@@ -11,6 +11,7 @@ import { allArticles } from '../lib/articles';
 
 import rodactaSite from '../assets/rodacta/site.png';
 import factoryMemory from '../assets/factory/memory-detail.webp';
+import workflowCompare from '../assets/rodacta/steps/part-5-compare.png';
 import tvScoreboard from '../assets/work/tv-scoreboard.png';
 import appTechnical from '../assets/work/app-technical-scoring.png';
 import appPresentation from '../assets/work/app-presentation.png';
@@ -119,8 +120,8 @@ const services = [
     <div>
       <h2 id="work-title">Selected work</h2>
       <p class="text-2">
-        A product in pilot, the software factory that builds it, two complete systems, and the open-source library behind my
-        architecture.
+        A product in pilot, the AI workflows and the software factory behind it, two complete systems, and the open-source
+        library behind my architecture.
       </p>
     </div>
     <a class="small strong-link" href={site.github}>Open-source work on GitHub</a>
@@ -182,6 +183,38 @@ const services = [
         <div class="link-row">
           <a class="arrow-link" href="/work/software-factory/">See the factory <ArrowIcon size={14} /></a>
           <span class="private">Internal tool, code not public</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ruled" aria-labelledby="workflows-title">
+    <div class="container project project-reverse centered">
+      <div class="picture">
+        <Image
+          src={workflowCompare}
+          alt="A ball bearing, half photo and half 3D model, joined at the middle with the rings lined up"
+          widths={[480, 720]}
+          sizes="(min-width: 1024px) 620px, 100vw"
+          class="shot"
+        />
+        <p class="small muted credit">
+          Photo on the left, by <a href="https://commons.wikimedia.org/wiki/File:Kugellager_6203_C3.jpg">SimonWaldherr, CC BY-SA 4.0</a>. Our 3D model on the right.
+        </p>
+      </div>
+      <div class="project-copy">
+        <h2 id="workflows-title">AI workflows that turn a photo, a reference or an idea into finished work.</h2>
+        <p class="text-2 intro">
+          Vehicle drawings, spare parts in 3D and articles with sources. The model that makes the work never grades it.
+        </p>
+        <dl class="facts">
+          <div><dt>Step by step</dt><dd>Each step with its real picture, the model that does it and what it costs.</dd></div>
+          <div><dt>Checked</dt><dd>Code measures what can be measured, and another model reviews the rest.</dd></div>
+          <div><dt>Honest</dt><dd>I rejected 43 parts that every reviewer had approved. The page tells what changed.</dd></div>
+        </dl>
+        <div class="link-row">
+          <a class="arrow-link" href="/work/ai-workflows/">See the workflows <ArrowIcon size={14} /></a>
+          <span class="private">Private code</span>
         </div>
       </div>
     </div>
@@ -604,6 +637,10 @@ const services = [
 
   section[aria-labelledby='events-title'] {
     border-bottom: 1px solid var(--line);
+  }
+
+  .credit {
+    margin-top: 12px;
   }
 
   .project-copy {

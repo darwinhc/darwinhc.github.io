@@ -1,0 +1,387 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ArrowIcon from '../../components/ArrowIcon.astro';
+import Icon from '../../components/Icon.astro';
+import Flow from '../../components/diagram/Flow.astro';
+import Legend from '../../components/diagram/Legend.astro';
+import Steps from '../../components/diagram/Steps.astro';
+import '../../styles/case.css';
+import '../../styles/diagram.css';
+
+import pieceFilter from '../../assets/rodacta/parts/filter.png';
+import pieceDisc from '../../assets/rodacta/parts/disc.png';
+import piecePiston from '../../assets/rodacta/parts/piston.png';
+import pieceShock from '../../assets/rodacta/parts/shock.png';
+import vehiclePhoto from '../../assets/rodacta/steps/vehicle-1-photo.png';
+import vehicleCutout from '../../assets/rodacta/steps/vehicle-2-cutout.png';
+import vehicleCartoon from '../../assets/rodacta/steps/vehicle-3-cartoon.png';
+import vehicleVector from '../../assets/rodacta/steps/vehicle-4-vector.png';
+import vehicleParts from '../../assets/rodacta/steps/vehicle-5-parts.png';
+import vehicleFinal from '../../assets/rodacta/steps/vehicle-6-final.png';
+import partPhoto from '../../assets/rodacta/steps/part-1-photo.jpg';
+import partModel from '../../assets/rodacta/steps/part-2-model.png';
+import partCorrections from '../../assets/rodacta/steps/part-3-corrections.png';
+import partRealism from '../../assets/rodacta/steps/part-4-realism.png';
+import partCompare from '../../assets/rodacta/steps/part-5-compare.png';
+import articleVisual from '../../assets/rodacta/steps/article-1-visual.png';
+import articlePicture from '../../assets/rodacta/steps/article-2-picture.jpg';
+import articlePage from '../../assets/rodacta/steps/article-3-page.png';
+
+const glance = [
+  { icon: 'lucide:car', href: '#vehicles', title: 'Vehicle drawings', from: 'A side photo', to: 'A drawing that takes any colour' },
+  { icon: 'lucide:wrench', href: '#parts', title: 'Spare parts', from: 'A reference and its evidence', to: 'A 3D model and its pictures' },
+  { icon: 'lucide:file-check', href: '#articles', title: 'Articles', from: 'A rough idea', to: 'A page in two languages, with sources' },
+];
+
+const lessons = [
+  {
+    title: 'In one group, 29 of 30 parts failed the review',
+    text: 'The causes repeated: hard edges where the real part is soft, curves made of straight lines, details nobody could see in the photo. Each cause became a written rule. Parts that pass at the first try went from 5% to about 60%.',
+  },
+  {
+    title: 'I rejected 43 parts that every reviewer had approved',
+    text: 'For 26 of them there was no real photo to compare with, and many finishes were guessed. Now a part without a photo does not reach me, and a finish is never assumed.',
+  },
+  {
+    title: 'A check that only saw outlines',
+    text: 'Three times it passed a part with a collar that the real one does not have. Now a second reviewer compares surface by surface, and no check can be loosened to let a part through.',
+  },
+];
+---
+
+<Base
+  title="AI workflows — case study · Darwin Herrera"
+  description="Three AI workflows, step by step: vehicle drawings from a photo, spare parts in 3D and sourced articles. What each model does, what code checks, what it costs and what a person decides."
+  ogType="article"
+  contactTitle="Have a repetitive job that AI could do, with checks?"
+  contactText="Tell me on LinkedIn what goes in and what should come out. I answer every message."
+  backToWork
+>
+  <section class="container case-hero">
+    <h1>AI workflows, from what goes in to what comes out</h1>
+    <p class="lede text-2">
+      Rodacta needs vehicle drawings, hundreds of part pictures and articles. I built one workflow for each. Models make the work,
+      code and other models check it, and I decide what is good enough.
+    </p>
+    <dl class="case-meta">
+      <div><dt>Role</dt><dd>I designed the steps, the checks and the limits</dd></div>
+      <div><dt>Models</dt><dd>Claude Opus and Sonnet, GPT, OpenAI images, U²-Net</dd></div>
+      <div><dt>Code</dt><dd>Python, TypeScript, CadQuery, Blender, OpenCV</dd></div>
+      <div><dt>Used in</dt><dd><a href="/work/rodacta/">Rodacta</a> · private code</dd></div>
+    </dl>
+  </section>
+
+  <section class="container topic flush" aria-labelledby="pattern-title">
+    <h2 id="pattern-title">The same idea in all three</h2>
+    <p>The one that makes the work never gives itself the grade.</p>
+    <div class="diagram panel">
+      <Flow
+        steps={[
+          { icon: 'lucide:file-text', who: 'person', title: 'Something real goes in', text: 'A photo, a reference or an idea' },
+          { icon: 'lucide:hammer', who: 'agent', title: 'A model makes', text: 'One small step at a time' },
+          { icon: 'lucide:ruler', who: 'code', title: 'Code measures', text: 'What can be counted is not left to a model' },
+          { icon: 'lucide:eye', who: 'agent', title: 'Another model reviews', text: 'For parts and articles: it sees the result, not who made it' },
+          { icon: 'lucide:badge-check', who: 'person', strong: true, title: 'I decide', text: 'Approve it, or send it back with a reason' },
+        ]}
+      />
+    </div>
+    <Legend />
+    <ul class="glance">
+      {
+        glance.map((item) => (
+          <li>
+            <a href={item.href}>
+              <Icon name={item.icon} size={26} />
+              <strong>{item.title}</strong>
+              <span>{item.from} → {item.to.charAt(0).toLowerCase() + item.to.slice(1)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="vehicles" class="band" aria-labelledby="vehicles-title">
+    <div class="container topic">
+      <h2 id="vehicles-title">From a photo to a vehicle drawing</h2>
+      <p>
+        Drivers should recognise their own vehicle in the app, in its own colour. A photo cannot change colour; a drawing
+        made of named parts can.
+      </p>
+      <Steps
+        title="The steps"
+        text="A passenger van, at each step of its real run. Photo by Tokumeigakarinoaoshima, CC0."
+        steps={[
+          { title: 'Side photo', who: 'person', tool: 'Wikimedia Commons', text: 'A true side view with a free licence. If the wheels do not look round, it is not used.', image: vehiclePhoto, alt: 'Photo of a silver passenger van parked in front of a building' },
+          { title: 'Cutout', who: 'agent', tool: 'U²-Net, with rembg', text: 'A neural network separates the vehicle from the background.', image: vehicleCutout, alt: 'The van without its background' },
+          { title: 'Cartoon', who: 'agent', tool: 'OpenAI image generation, with Codex', text: 'An image model redraws it flat, twice. Code keeps the one closest to the outline of the photo.', image: vehicleCartoon, alt: 'Flat cartoon of the van with clean outlines' },
+          { title: 'Vector', who: 'code', tool: 'VTracer', text: 'Code turns the cartoon into shapes. They look right, but nothing says yet which one is a door.', image: vehicleVector, alt: 'Vector version of the van' },
+          { title: 'Parts', who: 'agent', tool: 'GPT-6.1 Sol, with Codex', text: 'An agent rebuilds it as 18 named parts and turns it to face right, so the app knows what to paint.', image: vehicleParts, alt: 'Map of the van with each part in its own colour and number' },
+          { title: 'Review', who: 'person', tool: 'Python checks, then me', text: 'Code scores the drawing against the house style. I compare it with the photo and decide.', image: vehicleFinal, alt: 'The finished drawing of the van' },
+        ]}
+      />
+      <p class="cost">
+        <Icon name="lucide:layers" size={24} />
+        <span>
+          <strong>A drawing takes between 140,000 and 330,000 tokens.</strong> That is for the 14 vehicles you can{' '}
+          <a href="/work/rodacta/#pictures-title">try in Rodacta</a>. It counts new tokens, not context read again.
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <section id="parts" class="container topic" aria-labelledby="parts-title">
+    <h2 id="parts-title">From a reference to a spare part in 3D</h2>
+    <p>
+      A buyer needs to see the exact part. An image model would invent details, so here agents write code that builds the
+      shape from real measurements.
+    </p>
+      <Steps
+        title="The steps"
+        text="An open 6203 ball bearing, worked as an example from a photo with a free licence."
+        steps={[
+          { title: 'Evidence', who: 'agent', tool: 'Claude Opus 5.6, on Wikimedia Commons', text: 'A photo of that exact reference, with its number engraved, and its standard sizes: 17 × 40 × 12 mm.', link: { label: 'Photo by SimonWaldherr, CC BY-SA 4.0', href: 'https://commons.wikimedia.org/wiki/File:Kugellager_6203_C3.jpg' }, image: partPhoto, alt: 'Photo of a steel ball bearing engraved 6203 C3' },
+          { title: '3D model', who: 'agent', tool: 'Claude Sonnet 5.6, with CadQuery', text: 'An agent writes code that builds the shape from the sizes. This draft had only the size table, not the photo.', image: partModel, alt: 'First draft of the bearing: bare balls and a flat ring as the cage' },
+          { title: 'Corrections', who: 'agent', tool: 'Claude Opus 5.6, with CadQuery', text: 'A different model checks the draft against the photo. Here, the cage had to wrap each ball and carry its rivets.', image: partCorrections, alt: 'Corrected bearing: the cage covers each ball and has a rivet between each pair' },
+          { title: 'Realism', who: 'code', tool: 'Blender', text: 'Each surface gets its finish, such as ground steel, pressed steel, paint or rubber, and studio light.', image: partRealism, alt: 'The bearing in brushed steel with a soft shadow' },
+          { title: 'Compare', who: 'code', tool: 'OpenCV and SciPy', text: 'Code finds the angle of the photo and places the model there. Photo on the left, model on the right.', image: partCompare, alt: 'Half photo, half 3D model of the bearing, joined at the middle with the rings lined up' },
+          { title: 'Approve', who: 'person', text: 'I look at every part before it is used. I have sent parts back because their proportions did not match the real ones.', icon: 'lucide:badge-check' },
+        ]}
+      />
+      <figure class="parts">
+        <div class="parts-card">
+          <ul class="pieces">
+            {[
+              { name: 'Oil filter', image: pieceFilter, alt: 'Blue oil filter with a metal lid' },
+              { name: 'Brake disc', image: pieceDisc, alt: 'Steel brake disc with a black centre' },
+              { name: 'Piston kit', image: piecePiston, alt: 'Piston with its pin, rings and clips' },
+              { name: 'Shock absorber', image: pieceShock, alt: 'Shock absorber with a black spring' },
+            ].map((piece) => (
+              <li>
+                <Image src={piece.image} alt={piece.alt} widths={[300, 600]} sizes="(min-width: 768px) 270px, 45vw" />
+                <span>{piece.name}</span>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <Icon name="lucide:layers" size={24} />
+            <span>
+              <strong>A spare part takes about 336,000 tokens (about $2.34 USD on the Claude API).</strong> That is 118 million
+              tokens for 351 parts, with their corrections and reviews. The count leaves out context read again and the main
+              coding session. The price is the API list price, not a bill, and does include context read again.
+            </span>
+          </p>
+        </div>
+        <figcaption class="small muted">
+          Four of the 351 parts drawn so far, with the realistic finish. Tokens from the factory console, 28 December 2026.
+        </figcaption>
+      </figure>
+  </section>
+
+  <section id="articles" class="band" aria-labelledby="articles-title">
+    <div class="container topic">
+      <h2 id="articles-title">From a rough idea to an article with sources</h2>
+      <p>
+        An article about paperwork or maintenance is only useful if it is right. A number without an official quote behind it
+        stops the run.
+      </p>
+      <Steps
+        title="The steps"
+        text="A real run, about cars that are rarely driven. Eleven steps, shown here in six."
+        steps={[
+          { title: 'Understand', who: 'agent', tool: 'Claude Opus', text: 'Reads the draft and lists what must be checked. Here: seven claims and seven open questions.', icon: 'lucide:message-circle' },
+          { title: 'Sources', who: 'agent', tool: 'Claude Sonnet, then code', text: 'Finds official pages and copies the quote behind each fact. Code looks for that quote, letter by letter. Here: 24 facts from 11 pages.', icon: 'lucide:file-check' },
+          { title: 'Visual aids', who: 'agent', tool: 'Claude Opus and Sonnet', text: 'Proposes tables, comparisons and diagrams. Another call drops the ones that do not help. Here, two of four stayed.', image: articleVisual, alt: 'Comparison from the article: the date decides, or the kilometres decide' },
+          { title: 'Pictures', who: 'agent', tool: 'Wikimedia Commons, or OpenAI images', text: 'Looks for a free photo first. Here none was clear enough, so this one was generated, and the page says so.', image: articlePicture, alt: 'AI-generated picture of a car odometer showing 48215 km' },
+          { title: 'Text and design', who: 'agent', tool: 'Claude Opus and Sonnet, then code', text: 'The model fills in blocks and code draws the page. Another call reviews it on a phone and on a computer.', image: articlePage, alt: 'The finished article in English, with its title and a short answer first' },
+          { title: 'Approve', who: 'person', text: 'It waits on a test site, in Spanish and English. The workflow cannot publish to production; that is my decision.', icon: 'lucide:badge-check' },
+        ]}
+      />
+      <p class="cost">
+        <Icon name="lucide:layers" size={24} />
+        <span>
+          <strong>An article takes about 1.1 million tokens (about $7.61 USD on the Claude API).</strong> It is the average of the
+          first four, with 56 model calls each. Each step aims for 7 out of 10 in every criterion and 8 on average. The
+          price is the API list price, not a bill, and leaves out the generated pictures.
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <section class="container topic" aria-labelledby="lessons-title">
+    <h2 id="lessons-title">What went wrong, and what changed</h2>
+    <p>All three are from the spare parts, the hardest of the workflows.</p>
+    <ol class="lessons">
+      {
+        lessons.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="container split case-section">
+    <h2 class="split-title">Where it stands</h2>
+    <div class="split-body text-2">
+      <p>
+        The three workflows feed <a href="/work/rodacta/">Rodacta</a>, a pilot with family and friends. They run inside the{' '}
+        <a href="/work/software-factory/">software factory</a>, with the same rules and the same approvals.
+      </p>
+      <p>The models will change. The evidence, the checks and the person at the end are the part that stays.</p>
+      <p class="factory-link">
+        <a class="arrow-link" href="/work/software-factory/">See the software factory <ArrowIcon size={14} /></a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .parts {
+    margin: 32px 0 0;
+  }
+
+  .parts-card {
+    padding: clamp(12px, 2vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+
+  .parts-card :global(img) {
+    width: 100%;
+  }
+
+  .pieces {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  @media (min-width: 768px) {
+    .pieces {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .parts-card p {
+    margin-top: 20px;
+    display: flex;
+    gap: 14px;
+    max-width: 78ch;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .parts-card :global(.icon) {
+    color: var(--accent);
+  }
+
+  strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .parts figcaption {
+    margin-top: 14px;
+  }
+
+  .glance {
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+  }
+
+  .glance a {
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text-2);
+    font-size: 16px;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+
+  .glance a:hover {
+    border-color: var(--accent);
+  }
+
+  .glance strong {
+    font-size: 18px;
+  }
+
+  .glance :global(.icon),
+  .cost :global(.icon) {
+    color: var(--accent);
+  }
+
+  .cost {
+    margin-top: 28px;
+    display: flex;
+    gap: 14px;
+    max-width: 78ch;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .cost :global(.icon) {
+    flex: none;
+  }
+
+  .lessons {
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .lessons li {
+    display: grid;
+    gap: 8px 48px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lessons h3 {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .lessons p {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+
+  @media (min-width: 900px) {
+    .lessons li {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
+
+  .factory-link {
+    margin-top: 28px;
+    font-weight: 500;
+  }
+</style>

@@ -26,3 +26,8 @@ licence. The pictures `steps/vehicle-*.png` are versions of the passenger van ph
 `steps/part-1-photo.jpg` is a crop of [Kugellager 6203 C3](https://commons.wikimedia.org/wiki/File:Kugellager_6203_C3.jpg)
 by SimonWaldherr, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). `steps/part-5-compare.png` joins that
 photo with our 3D model. Both, and the other `steps/part-*.png` pictures, are shared under the same licence.
+
+## Article example
+
+`steps/article-1-visual.png` and `steps/article-3-page.png` are screenshots of a Rodacta article.
+`steps/article-2-picture.jpg` was generated for that article with the OpenAI image model.

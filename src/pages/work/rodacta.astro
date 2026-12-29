@@ -10,27 +10,11 @@ import Chips from '../../components/diagram/Chips.astro';
 import Flow from '../../components/diagram/Flow.astro';
 import Legend from '../../components/diagram/Legend.astro';
 import Node from '../../components/diagram/Node.astro';
-import Steps from '../../components/diagram/Steps.astro';
 import '../../styles/case.css';
 import '../../styles/diagram.css';
 
 import site from '../../assets/rodacta/site.png';
 import app from '../../assets/rodacta/app.png';
-import pieceFilter from '../../assets/rodacta/parts/filter.png';
-import pieceDisc from '../../assets/rodacta/parts/disc.png';
-import piecePiston from '../../assets/rodacta/parts/piston.png';
-import pieceShock from '../../assets/rodacta/parts/shock.png';
-import vehiclePhoto from '../../assets/rodacta/steps/vehicle-1-photo.png';
-import vehicleCutout from '../../assets/rodacta/steps/vehicle-2-cutout.png';
-import vehicleCartoon from '../../assets/rodacta/steps/vehicle-3-cartoon.png';
-import vehicleVector from '../../assets/rodacta/steps/vehicle-4-vector.png';
-import vehicleParts from '../../assets/rodacta/steps/vehicle-5-parts.png';
-import vehicleFinal from '../../assets/rodacta/steps/vehicle-6-final.png';
-import partPhoto from '../../assets/rodacta/steps/part-1-photo.jpg';
-import partModel from '../../assets/rodacta/steps/part-2-model.png';
-import partCorrections from '../../assets/rodacta/steps/part-3-corrections.png';
-import partRealism from '../../assets/rodacta/steps/part-4-realism.png';
-import partCompare from '../../assets/rodacta/steps/part-5-compare.png';
 
 const rest = [
   {
@@ -179,64 +163,15 @@ const rest = [
 
   <section class="band" aria-labelledby="pictures-title">
     <div class="container topic">
-      <h2 id="pictures-title">Pictures, from a photo to a drawing</h2>
+      <h2 id="pictures-title">Every vehicle gets its own drawing</h2>
       <p>
         Pick a vehicle and compare the photo that went in with the drawing Rodacta uses. The colour changes without drawing
         it again.
       </p>
       <VehiclePicker />
-      <Steps
-        title="How a vehicle is drawn"
-        text="The passenger van above, at each step of its real run. Photo by Tokumeigakarinoaoshima, CC0."
-        steps={[
-          { title: 'Side photo', who: 'person', tool: 'Wikimedia Commons', text: 'A true side view with a free licence. If the wheels do not look round, it is not used.', image: vehiclePhoto, alt: 'Photo of a silver passenger van parked in front of a building' },
-          { title: 'Cutout', who: 'agent', tool: 'U²-Net, with rembg', text: 'A neural network separates the vehicle from the background.', image: vehicleCutout, alt: 'The van without its background' },
-          { title: 'Cartoon', who: 'agent', tool: 'OpenAI image generation, with Codex', text: 'An image model redraws it flat, twice. Code keeps the one closest to the outline of the photo.', image: vehicleCartoon, alt: 'Flat cartoon of the van with clean outlines' },
-          { title: 'Vector', who: 'code', tool: 'VTracer', text: 'Code turns the cartoon into shapes. They look right, but nothing says yet which one is a door.', image: vehicleVector, alt: 'Vector version of the van' },
-          { title: 'Parts', who: 'agent', tool: 'GPT-6.1 Sol, with Codex', text: 'An agent rebuilds it as 18 named parts and turns it to face right, so the app knows what to paint.', image: vehicleParts, alt: 'Map of the van with each part in its own colour and number' },
-          { title: 'Review', who: 'person', tool: 'Python checks, then me', text: 'Code scores the drawing against the house style. I compare it with the photo and decide.', image: vehicleFinal, alt: 'The finished drawing of the van' },
-        ]}
-      />
-      <Steps
-        title="How a spare part is made"
-        text="An open 6203 ball bearing, worked as an example from a photo with a free licence."
-        steps={[
-          { title: 'Evidence', who: 'agent', tool: 'Claude Opus 5.6, on Wikimedia Commons', text: 'A photo of that exact reference, with its number engraved, and its standard sizes: 17 × 40 × 12 mm.', link: { label: 'Photo by SimonWaldherr, CC BY-SA 4.0', href: 'https://commons.wikimedia.org/wiki/File:Kugellager_6203_C3.jpg' }, image: partPhoto, alt: 'Photo of a steel ball bearing engraved 6203 C3' },
-          { title: '3D model', who: 'agent', tool: 'Claude Sonnet 5.6, with CadQuery', text: 'An agent writes code that builds the shape from the sizes. This draft had only the size table, not the photo.', image: partModel, alt: 'First draft of the bearing: bare balls and a flat ring as the cage' },
-          { title: 'Corrections', who: 'agent', tool: 'Claude Opus 5.6, with CadQuery', text: 'A different model checks the draft against the photo. Here, the cage had to wrap each ball and carry its rivets.', image: partCorrections, alt: 'Corrected bearing: the cage covers each ball and has a rivet between each pair' },
-          { title: 'Realism', who: 'code', tool: 'Blender', text: 'Each surface gets its finish, such as ground steel, pressed steel, paint or rubber, and studio light.', image: partRealism, alt: 'The bearing in brushed steel with a soft shadow' },
-          { title: 'Compare', who: 'code', tool: 'OpenCV and SciPy', text: 'Code finds the angle of the photo and places the model there. Photo on the left, model on the right.', image: partCompare, alt: 'Half photo, half 3D model of the bearing, joined at the middle with the rings lined up' },
-          { title: 'Approve', who: 'person', text: 'I look at every part before it is used. I have sent parts back because their proportions did not match the real ones.', icon: 'lucide:badge-check' },
-        ]}
-      />
-      <figure class="parts">
-        <div class="parts-card">
-          <ul class="pieces">
-            {[
-              { name: 'Oil filter', image: pieceFilter, alt: 'Blue oil filter with a metal lid' },
-              { name: 'Brake disc', image: pieceDisc, alt: 'Steel brake disc with a black centre' },
-              { name: 'Piston kit', image: piecePiston, alt: 'Piston with its pin, rings and clips' },
-              { name: 'Shock absorber', image: pieceShock, alt: 'Shock absorber with a black spring' },
-            ].map((piece) => (
-              <li>
-                <Image src={piece.image} alt={piece.alt} widths={[300, 600]} sizes="(min-width: 768px) 270px, 45vw" />
-                <span>{piece.name}</span>
-              </li>
-            ))}
-          </ul>
-          <p>
-            <Icon name="lucide:layers" size={24} />
-            <span>
-              <strong>A spare part takes about 336,000 tokens (about $2.34 USD on the Claude API).</strong> That is 118 million
-              tokens for 351 parts, with their corrections and reviews. The count leaves out context read again and the main
-              coding session. The price is the API list price, not a bill, and does include context read again.
-            </span>
-          </p>
-        </div>
-        <figcaption class="small muted">
-          Four of the 351 parts drawn so far, with the realistic finish. Tokens from the factory console, 28 December 2026.
-        </figcaption>
-      </figure>
+      <p class="factory-link">
+        <a class="arrow-link" href="/work/ai-workflows/">See how the drawings are made <ArrowIcon size={14} /></a>
+      </p>
     </div>
   </section>
 
@@ -353,63 +288,6 @@ const rest = [
 <style>
   .case-figure :global(.full) {
     width: 100%;
-  }
-
-  .parts {
-    margin: 32px 0 0;
-  }
-
-  .parts-card {
-    padding: clamp(12px, 2vw, 24px);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: #fff;
-  }
-
-  .parts-card :global(img) {
-    width: 100%;
-  }
-
-  .pieces {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    text-align: center;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--ink);
-  }
-
-  @media (min-width: 768px) {
-    .pieces {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .parts-card p {
-    margin-top: 20px;
-    display: flex;
-    gap: 14px;
-    max-width: 78ch;
-    font-size: 16px;
-    line-height: 1.5;
-    color: var(--text-2);
-  }
-
-  .parts-card :global(.icon) {
-    color: var(--accent);
-  }
-
-  strong {
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .parts figcaption {
-    margin-top: 14px;
   }
 
   .factory-link {
