@@ -11,8 +11,8 @@ export const experience: Role[] = [
   {
     years: '2026 — now',
     title: 'Creator',
-    company: 'Rodacta and its software factory',
-    context: 'Personal project, in a pilot with family and friends',
+    company: 'Rodacta and a software factory',
+    context: 'Personal projects; Rodacta is in a pilot with family and friends',
     highlights: [],
   },
   {
